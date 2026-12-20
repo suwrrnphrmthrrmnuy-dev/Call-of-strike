@@ -1,65 +1,36 @@
 name: Build Android APK
-
 on:
   workflow_dispatch:
   push:
     branches: [main, master]
-
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
-
       - name: Accept Android SDK licenses
         run: |
           SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           echo "ANDROID_HOME=$SDK" >> $GITHUB_ENV
           yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
-
-      - name: Prepare project files
+      - name: Prepare isolated APK build folder
         run: |
-          echo "=== Files in repo ==="
-          find . -maxdepth 3 -not -path '*/.*'
-
-          # Auto-locate index.html (or unzip Valstrike*.zip if uploaded as zip!)
-          if [ ! -f www/index.html ]; then
-            ZIPF=$(find . -maxdepth 2 -name '*.zip' | head -n 1)
-            if [ -n "$ZIPF" ]; then
-              echo "Unzipping $ZIPF ..."
-              mkdir -p _tmp_zip
-              unzip -o "$ZIPF" -d _tmp_zip
-              IDX=$(find _tmp_zip -name 'index.html' | head -n 1)
-              if [ -n "$IDX" ]; then
-                mkdir -p www
-                cp -r "$(dirname "$IDX")"/* www/
-              fi
-            fi
-          fi
-          if [ ! -f www/index.html ]; then
-            IDX=$(find . -maxdepth 4 -name 'index.html' -not -path './www/*' | head -n 1)
-            if [ -n "$IDX" ]; then
-              mkdir -p www
-              cp -r "$(dirname "$IDX")"/* www/
-            fi
-          fi
-          if [ ! -f www/index.html ]; then
-            echo "ERROR: ไม่พบไฟล์ index.html หรือไฟล์ .zip ใน Repo!"
-            exit 1
-          fi
-
-          # Auto-create package.json if missing
-          if [ ! -f package.json ]; then
-            cat > package.json << 'EOF'
+          rm -rf _apk_build
+          mkdir -p _apk_build/www
+          ZIPF=$(find . -maxdepth 2 -name '*.zip' | head -n 1)
+          if [ -z "$ZIPF" ]; then echo "ERROR: ไม่พบไฟล์ .zip"; exit 1; fi
+          mkdir -p _tmp_zip
+          unzip -o "$ZIPF" -d _tmp_zip
+          IDX=$(find _tmp_zip -name 'index.html' | head -n 1)
+          cp -r "$(dirname "$IDX")"/* _apk_build/www/
+          cat > _apk_build/package.json << 'EOF'
           {
             "name": "valstrike-fps-app",
             "version": "1.0.0",
@@ -73,11 +44,7 @@ jobs:
             }
           }
           EOF
-          fi
-
-          # Auto-create capacitor.config.json if missing
-          if [ ! -f capacitor.config.json ]; then
-            cat > capacitor.config.json << 'EOF'
+          cat > _apk_build/capacitor.config.json << 'EOF'
           {
             "appId": "com.valstrike.fps",
             "appName": "Valstrike FPS",
@@ -86,29 +53,26 @@ jobs:
             "android": { "allowMixedContent": false }
           }
           EOF
-          fi
-
       - name: Install Capacitor & create Android project
+        working-directory: _apk_build
         run: |
           npm install
           npx cap add android
           npx cap sync android
-
       - name: Configure AndroidManifest
+        working-directory: _apk_build
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
           if ! grep -q 'android.permission.INTERNET' "$MANIFEST"; then
             sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET" />\n    <application|' "$MANIFEST"
           fi
           sed -i 's|<activity|<activity android:screenOrientation="sensorLandscape" android:hardwareAccelerated="true"|' "$MANIFEST"
-
       - name: Build Debug APK
-        working-directory: android
+        working-directory: _apk_build/android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
-
       - uses: actions/upload-artifact@v4
         with:
           name: Valstrike-FPS-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: _apk_build/android/app/build/outputs/apk/debug/app-debug.apk
