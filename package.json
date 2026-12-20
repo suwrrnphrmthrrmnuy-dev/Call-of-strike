@@ -1,0 +1,15 @@
+{
+  "name": "valstrike-online-server",
+  "version": "1.0.0",
+  "description": "WebSocket room relay server for Valstrike FPS Online APK",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
