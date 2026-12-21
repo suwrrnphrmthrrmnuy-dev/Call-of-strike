@@ -1,15 +1,15 @@
 {
-  "name": "valstrike-online-server",
+  "name": "valstrike-fps-app",
   "version": "1.0.0",
-  "description": "WebSocket room relay server for Valstrike FPS Online APK",
-  "main": "server.js",
+  "private": true,
   "scripts": {
-    "start": "node server.js"
+    "sync": "cap sync android"
   },
   "dependencies": {
-    "ws": "^8.18.0"
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
   },
-  "engines": {
-    "node": ">=18"
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
   }
 }
