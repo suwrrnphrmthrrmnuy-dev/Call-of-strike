@@ -1462,7 +1462,7 @@ function killed(hd){kills++;score+=hd?150:100;if(window.NET&&window.NET.inRoom&&
 function dmg(e,hd){if(e.dead)return;e.hp-=hd?75:25;hit(hd);if(e.hp<=0){e.dead=.01;ems.splice(ems.indexOf(e.b),1);ems.splice(ems.indexOf(e.h),1);rt();killed(hd)}}
 function reload(){if(curWep===1||P.rl>0)return;if(curWep===2){if(P.mAmmo>=_gunMag())return;const rd=((VMs[2]&&VMs[2].acts&&VMs[2].acts.reload)?VMs[2].acts.reload.getClip().duration:2.0)/1.5;P.rl=rd;P.cd=0;P.msHold=false;P.aim=0;plms('reload',.05);playVM(VMs[2],'reload',false,true,1.5);return}if(P.ammo>=30)return;const rd=((VMs[0]&&VMs[0].acts&&VMs[0].acts.reload)?VMs[0].acts.reload.getClip().duration:1.4)/1.5;P.rl=rd;P.cd=0;play('reload');playVM(VMs[0],'reload',false,true,1.5)}
 function inspect(){if(P.rl>0||P.cd>0)return;if(curWep===0&&VMs[0]){playVM(VMs[0],'inspect',false,true);play('inspect');}else if(curWep===2&&VMs[2]){playVM(VMs[2],'inspect',false,true);plms('inspect',.05);}else if(curWep===1&&VMs[1]){let nm=VMs[1].alt++%2?'inspect_2':'inspect_1';if(!VMs[1].acts[nm])nm='inspect_1';playVM(VMs[1],nm,false,true);play('kins')}}
-function melee(heavy){if(P.cd>0||!VMs[1])return;P.cd=heavy?.48:.34;P.kick=.6;play(heavy?'kstab':'kslash');vib(heavy?20:10);const nm=heavy?'stab':(VMs[1].alt++%2?'slash2':'slash1');playVM(VMs[1],nm,false,true,1.65);cam.getWorldPosition(cp);cam.getWorldDirection(dir);rc.set(cp,dir);rc.far=3.6;const h=rc.intersectObjects(tg)[0];if(h&&h.object.userData.e)dmg(h.object.userData.e,heavy?1:h.object.userData.hd)}
+function melee(heavy){if(P.cd>0||!VMs[1])return;P.cd=heavy?.48:.34;P.kick=.6;play(heavy?'kstab':'kslash');vib(heavy?20:10);const nm=heavy?'stab':(VMs[1].alt++%2?'slash2':'slash1');playVM(VMs[1],nm,false,true,1.65);cam.getWorldPosition(cp);cam.getWorldDirection(dir);rc.set(cp,dir);rc.far=3.6;const h=rc.intersectObjects(tg)[0];if(h&&h.object.userData.e)dmg(h.object.userData.e,heavy?1:h.object.userData.hd);else if(h&&h.object.userData.rp&&window.NET&&window.NET.hit){const hd=heavy||!!h.object.userData.hd;window.NET.hit(h.object.userData.rp,heavy?100:50,hd);}}
 function marshalFire(){
  if(P.cd>0||P.rl>0)return;
  if(P.mAmmo<=0){play('click');reload();return}
@@ -1475,9 +1475,12 @@ function marshalFire(){
  plms('shot',0);if(_cat==='sniper')plms('lever',.32);vib(_cat==='rifle'?10:(_cat==='revolver'?18:22));
  if(VMs[2]){const sa=(VMs[2].alt++%2?'shoot2':'shoot1');playVM(VMs[2],sa,false,true,_cat==='rifle'?2.2:1.70)}
  cam.getWorldPosition(cp);cam.getWorldDirection(dir);
+ if(S.assist){let best=0,bt=null;for(const e of E){if(e.dead)continue;tv.set(e.g.position.x,1.3,e.g.position.z).sub(cp).normalize();const c=dir.dot(tv);if(c>.995&&c>best){best=c;bt=tv.clone()}}if(window.NET&&window.NET.inRoom&&window.NET.inRoom()&&window.NET._getPeers){for(const p of window.NET._getPeers().values()){if(!p.g.visible)continue;tv.set(p.g.position.x,p.g.position.y+1.25,p.g.position.z).sub(cp).normalize();const c=dir.dot(tv);if(c>.992&&c>best){best=c;bt=tv.clone()}}}if(bt)dir.lerp(bt,S.assist/100*.65).normalize()}
  rc.set(cp,dir);rc.far=160;const h=rc.intersectObjects(tg)[0],end=h?h.point.clone():cp.clone().addScaledVector(dir,160);
  tv2.copy(cp).addScaledVector(dir,.5);tracer(tv2,end,tm1);
  if(h&&h.object.userData.e){const e=h.object.userData.e,hd=h.object.userData.hd;if(!e.dead){const _dmg=_cat==='rifle'?(hd?160:40):(_cat==='revolver'?(hd?160:55):(hd?202:101));e.hp-=_dmg;hit(hd);if(e.hp<=0){e.dead=.01;ems.splice(ems.indexOf(e.b),1);ems.splice(ems.indexOf(e.h),1);rt();killed(hd)}}}
+ else if(h&&h.object.userData.rp&&window.NET&&window.NET.hit){const hd=!!h.object.userData.hd;const _ndmg=_cat==='rifle'?(hd?65:30):(_cat==='revolver'?(hd?80:45):(hd?100:65));window.NET.hit(h.object.userData.rp,_ndmg,hd);}
+ if(window.NET&&window.NET.shoot)window.NET.shoot(end.x,end.y,end.z);
 }
 function shoot(){
 if(curWep===1){melee(false);return}
@@ -1489,7 +1492,7 @@ const sp=(.01+(P.mv?.012:0))*(1-.7*P.aim)*(P.cr?.72:1);dir.x+=(Math.random()-.5)
 rc.set(cp,dir);rc.far=80;const h=rc.intersectObjects(tg)[0],end=h?h.point.clone():cp.clone().addScaledVector(dir,80);
 mf.getWorldPosition(tv2);tracer(tv2,end,tm1);
 if(h&&h.object.userData.e)dmg(h.object.userData.e,h.object.userData.hd);else if(h&&h.object.userData.rp&&window.NET)window.NET.hit(h.object.userData.rp,curWep===2?(h.object.userData.hd?100:65):(h.object.userData.hd?65:30),!!h.object.userData.hd);if(window.NET)window.NET.shoot(end.x,end.y,end.z);}
-function onT(){rc.setFromCamera({x:0,y:0},cam);rc.far=60;const h=rc.intersectObjects(tg)[0];return !!(h&&h.object.userData.e)}
+function onT(){rc.setFromCamera({x:0,y:0},cam);rc.far=80;const h=rc.intersectObjects(tg)[0];return !!(h&&(h.object.userData.e||h.object.userData.rp))}
 function enemy(e,dt){
 if(e.dead){e.dead+=dt;e.g.rotation.x=Math.min(1.5,e.dead*5);if(e.dead>.65){const si=e.si;const diePos={x:e.g.position.x,y:e.g.position.y,z:e.g.position.z};W.remove(e.g);E.splice(E.indexOf(e),1);rt();if(+S.botRespawn){spawn(si);}else if(E.length===0&&!(window.NET&&window.NET.inRoom&&window.NET.inRoom())){if(window._showBotRespawnBtn)window._showBotRespawnBtn(true);}}return}
 const p=e.g.position,dx=P.p.x-p.x,dz=P.p.z-p.z;
@@ -2921,6 +2924,154 @@ buildSet();applyUI();menu('CALL OF STRIKE','Survive the arena. Chain kills quick
   }catch(e){}
  }
  document.addEventListener('pointerdown',tryFs,{once:true,passive:true});
+})();
+</script>
+<script id="otaUpdateCtrl">
+(function(){
+ const COS_VER='1.2.0';
+ const REPO_RAW='https://raw.githubusercontent.com/suwrrnphrmthrrmnuy-dev/Call-of-strike/main/www/';
+ const VER_URL=REPO_RAW+'version.json';
+ const CACHE_NAME='cos-ota-v1';
+ const BUNDLED_HASHES={"parts/core_bot_agents_glb.js": "d94a9b4c5039", "parts/core_glb_bt_knife.js": "7d42bbe95c4b", "parts/core_glb_knife.js": "4e032255ac62", "parts/core_glb_vct_knife.js": "5d71a6350783", "parts/extra_glbs_1.js": "4eb6b22b9cf9", "parts/extra_glbs_2.js": "a20d10a8ebac", "parts/extra_glbs_3.js": "939600ee1d5a", "parts/extra_skins.js": "f8a541704dc0"};
+
+ function getLocalHashes(){
+  try{
+   const saved=JSON.parse(localStorage.getItem('cos_ota_hashes')||'{}');
+   return Object.assign({},BUNDLED_HASHES,saved);
+  }catch(e){return Object.assign({},BUNDLED_HASHES);}
+ }
+ function saveLocalHashes(h,ver){
+  try{
+   localStorage.setItem('cos_ota_hashes',JSON.stringify(h));
+   if(ver)localStorage.setItem('cos_ota_ver',ver);
+  }catch(e){}
+ }
+ function cmpVer(a,b){
+  const pa=String(a||'0').split('.').map(n=>parseInt(n,10)||0);
+  const pb=String(b||'0').split('.').map(n=>parseInt(n,10)||0);
+  for(let i=0;i<Math.max(pa.length,pb.length);i++){
+   const x=pa[i]||0,y=pb[i]||0;
+   if(x!==y)return x>y?1:-1;
+  }
+  return 0;
+ }
+ async function loadCachedParts(){
+  if(!('caches' in window))return;
+  try{
+   const saved=JSON.parse(localStorage.getItem('cos_ota_hashes')||'{}');
+   const keys=Object.keys(saved).filter(k=>saved[k]&&saved[k]!==BUNDLED_HASHES[k]);
+   if(!keys.length)return;
+   const cache=await caches.open(CACHE_NAME);
+   for(const k of keys){
+    const resp=await cache.match(REPO_RAW+k);
+    if(!resp)continue;
+    const code=await resp.text();
+    try{
+     (0,eval)(code);
+    }catch(err){console.warn('OTA hydrate failed:',k,err);}
+   }
+  }catch(e){}
+ }
+ function showUpdateModal(remote,diffFiles){
+  if(document.getElementById('cosUpdateModal'))return;
+  const totalBytes=diffFiles.reduce((s,f)=>s+(f.size||0),0);
+  const mbTxt=totalBytes>0?(totalBytes/1048576).toFixed(1)+' MB':'ขนาดเล็ก';
+  const wrap=document.createElement('div');
+  wrap.id='cosUpdateModal';
+  wrap.style.cssText='position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:rgba(2,6,23,.82);backdrop-filter:blur(6px);padding:16px;font-family:sans-serif';
+  wrap.innerHTML=
+   '<div style="width:min(92vw,410px);background:linear-gradient(160deg,#0f172a,#1e1b4b);border:1px solid rgba(56,189,248,.5);border-radius:16px;padding:18px 18px 16px;color:#f8fafc;box-shadow:0 20px 60px rgba(0,0,0,.65);text-align:center">'
+   +'<div style="font-size:11px;font-weight:800;letter-spacing:.12em;color:#38bdf8;margin-bottom:4px">CALL OF STRIKE UPDATE</div>'
+   +'<h3 style="margin:0 0 6px;font-size:19px">มีอัปเดตใหม่ v'+(remote.version||'')+'</h3>'
+   +'<div style="font-size:12px;color:#94a3b8;margin-bottom:10px">เวอร์ชันปัจจุบัน v'+COS_VER+' • ไฟล์ใหม่/เปลี่ยนแปลง '+diffFiles.length+' ไฟล์ ('+mbTxt+')</div>'
+   +(remote.notes?'<div style="text-align:left;font-size:12px;line-height:1.45;background:rgba(15,23,42,.7);border:1px solid rgba(148,163,184,.2);border-radius:10px;padding:10px 12px;margin-bottom:12px;color:#e2e8f0">'+String(remote.notes).replace(/</g,'&lt;')+'</div>':'')
+   +'<div id="cosOtaProgWrap" style="display:none;margin-bottom:12px">'
+   +'<div style="height:8px;background:rgba(15,23,42,.9);border-radius:99px;overflow:hidden"><div id="cosOtaBar" style="height:100%;width:0%;background:linear-gradient(90deg,#0284c7,#a855f7);transition:width .2s"></div></div>'
+   +'<div id="cosOtaStatus" style="font-size:11px;color:#7dd3fc;margin-top:6px">กำลังเตรียมดาวน์โหลด...</div>'
+   +'</div>'
+   +'<div style="display:flex;flex-direction:column;gap:8px">'
+   +(diffFiles.length?'<button id="cosOtaGo" type="button" style="width:100%;padding:12px;border:0;border-radius:10px;background:linear-gradient(90deg,#0284c7,#7c3aed);color:#fff;font-size:14px;font-weight:800;cursor:pointer">อัปเดตทันที (โหลดเฉพาะไฟล์ใหม่)</button>':'')
+   +(remote.apkUrl?'<button id="cosOtaApk" type="button" style="width:100%;padding:11px;border:1px solid rgba(56,189,248,.5);border-radius:10px;background:rgba(14,165,233,.14);color:#e0f2fe;font-size:13px;font-weight:700;cursor:pointer">ดาวน์โหลด APK ตัวใหม่</button>':'')
+   +'<button id="cosOtaLater" type="button" style="width:100%;padding:9px;border:0;border-radius:10px;background:transparent;color:#94a3b8;font-size:12px;cursor:pointer">ไว้ทีหลัง (เล่นต่อเลย)</button>'
+   +'</div></div>';
+  document.body.appendChild(wrap);
+
+  const btnLater=document.getElementById('cosOtaLater');
+  if(btnLater)btnLater.onclick=()=>wrap.remove();
+
+  const btnApk=document.getElementById('cosOtaApk');
+  if(btnApk)btnApk.onclick=()=>{
+   try{window.open(remote.apkUrl,'_blank','noopener');}catch(e){location.href=remote.apkUrl;}
+  };
+
+  const btnGo=document.getElementById('cosOtaGo');
+  if(btnGo)btnGo.onclick=async()=>{
+   btnGo.disabled=true;
+   const pw=document.getElementById('cosOtaProgWrap');
+   const bar=document.getElementById('cosOtaBar');
+   const st=document.getElementById('cosOtaStatus');
+   if(pw)pw.style.display='block';
+   const hashes=getLocalHashes();
+   let cache=null;
+   try{if('caches' in window)cache=await caches.open(CACHE_NAME);}catch(e){}
+   let done=0,failed=0;
+   for(const f of diffFiles){
+    if(st)st.textContent='กำลังโหลด '+f.path+' ('+(done+1)+'/'+diffFiles.length+')...';
+    try{
+     const url=REPO_RAW+f.path+'?h='+encodeURIComponent(f.hash||'');
+     const r=await fetch(url,{cache:'no-store'});
+     if(!r.ok)throw new Error('HTTP '+r.status);
+     const txt=await r.text();
+     if(cache)await cache.put(REPO_RAW+f.path,new Response(txt,{headers:{'Content-Type':'application/javascript; charset=utf-8'}}));
+     hashes[f.path]=f.hash;
+     done++;
+     if(bar)bar.style.width=Math.round((done/diffFiles.length)*100)+'%';
+    }catch(err){
+     failed++;
+     console.warn('OTA file failed:',f.path,err);
+    }
+   }
+   saveLocalHashes(hashes,failed===0?remote.version:undefined);
+   if(failed===0){
+    if(st)st.textContent='อัปเดตเสร็จแล้ว! กำลังโหลดเข้าเกม...';
+    setTimeout(()=>location.reload(),650);
+   }else{
+    if(st)st.textContent='โหลดได้ '+done+'/'+diffFiles.length+' ไฟล์ (บางไฟล์ไม่สำเร็จ ลองกดใหม่อีกครั้ง)';
+    btnGo.disabled=false;
+   }
+  };
+ }
+ async function checkUpdate(manual){
+  try{
+   const ctrl=new AbortController();
+   const tm=setTimeout(()=>ctrl.abort(),4000);
+   const r=await fetch(VER_URL+'?t='+Date.now(),{signal:ctrl.signal,cache:'no-store'});
+   clearTimeout(tm);
+   if(!r.ok)return false;
+   const remote=await r.json();
+   const curHashes=getLocalHashes();
+   const rParts=(remote&&remote.parts&&typeof remote.parts==='object')?remote.parts:{};
+   const diffFiles=[];
+   Object.keys(rParts).forEach(p=>{
+    const meta=rParts[p];
+    if(meta&&meta.hash&&meta.hash!==curHashes[p])diffFiles.push({path:p,hash:meta.hash,size:meta.size||0});
+   });
+   const hasNewVer=remote&&remote.version&&cmpVer(remote.version,COS_VER)>0;
+   if(hasNewVer||diffFiles.length>0){
+    showUpdateModal(remote,diffFiles);
+    return true;
+   }
+   if(manual)alert('เกมเป็นเวอร์ชันล่าสุดแล้ว (v'+COS_VER+')');
+   return false;
+  }catch(e){
+   if(manual)alert('ไม่สามารถตรวจสอบอัปเดตได้ในขณะนี้');
+   return false;
+  }
+ }
+ window.COS_OTA={version:COS_VER,check:checkUpdate};
+ loadCachedParts().finally(()=>{
+  setTimeout(()=>checkUpdate(false),1200);
+ });
 })();
 </script>
 </body></html>

@@ -1,0 +1,39 @@
+{
+  "version": "1.2.0",
+  "notes": "แยกประเภทปืน 3 หมวด (สไน/ไรเฟิล/ลูกโม่) • พรีวิวโมเดล 3D ในหน้าเปลี่ยนสกิน • แก้ปุ่มสมัคร Google • แก้ยิงคนในห้องออนไลน์",
+  "apkUrl": "https://github.com/suwrrnphrmthrrmnuy-dev/Call-of-strike/releases/latest",
+  "parts": {
+    "parts/core_bot_agents_glb.js": {
+      "hash": "d94a9b4c5039",
+      "size": 3666871
+    },
+    "parts/core_glb_bt_knife.js": {
+      "hash": "7d42bbe95c4b",
+      "size": 5806692
+    },
+    "parts/core_glb_knife.js": {
+      "hash": "4e032255ac62",
+      "size": 6016557
+    },
+    "parts/core_glb_vct_knife.js": {
+      "hash": "5d71a6350783",
+      "size": 4413509
+    },
+    "parts/extra_glbs_1.js": {
+      "hash": "4eb6b22b9cf9",
+      "size": 14498926
+    },
+    "parts/extra_glbs_2.js": {
+      "hash": "a20d10a8ebac",
+      "size": 13928052
+    },
+    "parts/extra_glbs_3.js": {
+      "hash": "939600ee1d5a",
+      "size": 9310227
+    },
+    "parts/extra_skins.js": {
+      "hash": "f8a541704dc0",
+      "size": 1256
+    }
+  }
+}
