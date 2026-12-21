@@ -965,7 +965,7 @@ function applyGunSkin(id){
   VMs[2]=marshalVM;marshalVM.wrap.visible=(curWep===2);
  }
  
- if(typeof P!=='undefined'){if(P.mAmmo>_gunMag()||P.mAmmo<=0)P.mAmmo=_gunMag();if(sk.cat!=='sniper'){P.msHold=false;P.aim=0;if($('sniperScope'))$('sniperScope').style.opacity='0';if($('cr'))$('cr').style.opacity='1';}}if(window._lastHK)window._lastHK='';if(window._updSniperScope)window._updSniperScope(sk.id);
+ try{if(typeof P==='object'&&P){if(P.mAmmo>_gunMag()||P.mAmmo<=0)P.mAmmo=_gunMag();if(sk.cat!=='sniper'){P.msHold=false;P.aim=0;if($('sniperScope'))$('sniperScope').style.opacity='0';if($('cr'))$('cr').style.opacity='1';}}}catch(_e){}if(window._lastHK)window._lastHK='';if(window._updSniperScope)window._updSniperScope(sk.id);
  gth=S.theme+'_'+sk.id;
  if(typeof renderSkinPicker==='function')try{renderSkinPicker()}catch(e){}
  try{save()}catch(e){}
