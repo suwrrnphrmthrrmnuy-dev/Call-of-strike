@@ -482,9 +482,15 @@ wss.on('connection', (ws) => {
         return;
       }
       curRoom = code;
+      let s0 = 0, s1 = 0;
+      for (const p of room.players.values()) { if (p.side === 1) s1++; else s0++; }
+      const assignedSide = s0 <= s1 ? 0 : 1;
+      const initPos = room.mapId === 'shipdeck'
+        ? (assignedSide === 0 ? { x: -34, z: 4, yaw: -Math.PI / 2 } : { x: 34, z: 4, yaw: Math.PI / 2 })
+        : (assignedSide === 0 ? { x: 0, z: 26, yaw: 0 } : { x: 0, z: -26, yaw: Math.PI });
       const pInfo = {
-        ws, name: curName, agent: curAgent,
-        x: 0, y: 0, z: 10, yaw: 0, pit: 0, hp: 100, cr: 0, sl: 0, wep: 2, score: 0, seq: 0,
+        ws, name: curName, agent: curAgent, side: assignedSide,
+        x: initPos.x, y: 0, z: initPos.z, yaw: initPos.yaw, pit: 0, hp: 100, cr: 0, sl: 0, wep: 2, score: 0, seq: 0,
       };
       room.players.set(pid, pInfo);
 
@@ -492,7 +498,7 @@ wss.on('connection', (ws) => {
       for (const [id, p] of room.players) {
         if (id !== pid) {
           peers.push({
-            id, name: p.name, agent: p.agent || 'jett',
+            id, name: p.name, agent: p.agent || 'jett', side: p.side || 0,
             x: p.x, y: p.y, z: p.z, yaw: p.yaw, pit: p.pit,
             hp: p.hp, cr: p.cr, sl: p.sl, wep: p.wep, score: p.score, seq: p.seq || 0,
           });
@@ -500,12 +506,12 @@ wss.on('connection', (ws) => {
       }
       const ms = calcMatchState(room);
       send(ws, {
-        t: 'joined', room: code, id: pid, mapId: room.mapId || 'dockyard',
+        t: 'joined', room: code, id: pid, side: assignedSide, mapId: room.mapId || 'dockyard',
         peers, targetScore: room.targetScore, match: ms,
       });
       broadcast(code, {
-        t: 'join', id: pid, name: curName, agent: curAgent,
-        x: pInfo.x, y: pInfo.y, z: pInfo.z,
+        t: 'join', id: pid, name: curName, agent: curAgent, side: assignedSide,
+        x: pInfo.x, y: pInfo.y, z: pInfo.z, yaw: pInfo.yaw,
       }, pid);
       broadcast(code, ms);
       return;
